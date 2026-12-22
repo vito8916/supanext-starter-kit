@@ -3,13 +3,17 @@
 import { createClient } from "@/lib/supabase/server";
 import {
   forgotPasswordSchema,
+  resendVerificationCodeSchema,
   signInSchema,
   signUpSchema,
   updatePasswordSchema,
+  verifyEmailSchema,
   type ForgotPasswordFormValues,
+  type ResendVerificationCodeValues,
   type SignInFormValues,
   type SignUpFormValues,
   type UpdatePasswordFormValues,
+  type VerifyEmailFormValues,
 } from "./schemas";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -33,12 +37,10 @@ export const getAuthUser = cache(async () => {
 
 /**
  * Sign up a new user with email/password.
- * @param values - Validated sign-up form values.
+ * Supabase emails a code unless email confirmation is turned off.
  */
-export async function signUpAction(values: SignUpFormValues, nextPath?: string) {
+export async function signUpAction(values: SignUpFormValues) {
     const supabase = await createClient();
-    const headersList = await headers();
-    const origin = headersList.get("origin") || process.env.NEXT_PUBLIC_SITE_URL;
 
     // Validate incoming values against Zod schema.
     const validatedFields = signUpSchema.safeParse(values);
@@ -49,8 +51,6 @@ export async function signUpAction(values: SignUpFormValues, nextPath?: string) 
 
     const { fullName, email, password } = validatedFields.data;
 
-    const destination = nextPath?.startsWith("/") ? nextPath : "/organizations";
-
     // Create user and attach basic profile metadata.
     const { data, error } = await supabase.auth.signUp({
         email,
@@ -59,8 +59,6 @@ export async function signUpAction(values: SignUpFormValues, nextPath?: string) 
             data: {
                 full_name: fullName,
             },
-            // Email link redirect target after confirmation.
-            emailRedirectTo: `${origin}${destination}`,
         },
     });
 
@@ -68,7 +66,41 @@ export async function signUpAction(values: SignUpFormValues, nextPath?: string) 
         return { error: error.message };
     }
 
-    return { data };
+    return { needsVerification: !data.session };
+}
+
+/**
+ * Confirm a new account with the emailed code. Signs the user in on success.
+ */
+export async function verifyEmailAction(values: VerifyEmailFormValues) {
+    const validatedFields = verifyEmailSchema.safeParse(values);
+
+    if (!validatedFields.success) {
+        return { error: "Enter the 6-digit code from the email" };
+    }
+
+    const { email, code } = validatedFields.data;
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+
+    if (error?.code === "otp_expired") {
+        return { error: "That code is wrong or has expired" };
+    }
+
+    return { error: error?.message };
+}
+
+export async function resendVerificationCodeAction(values: ResendVerificationCodeValues) {
+    const validatedFields = resendVerificationCodeSchema.safeParse(values);
+
+    if (!validatedFields.success) {
+        return { error: "Invalid email" };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resend({ type: "signup", email: validatedFields.data.email });
+
+    return { error: error?.message };
 }
 
 /**
@@ -94,6 +126,13 @@ export async function signInAction(values: SignInFormValues) {
         email,
         password,
     });
+
+    // The password was right, but the account was never confirmed. If this resend
+    // is rate limited, the previous code still works.
+    if (error?.code === "email_not_confirmed") {
+        await supabase.auth.resend({ type: "signup", email });
+        return { needsVerification: true };
+    }
 
     if (error) {
         console.error('Error signing in:', error);

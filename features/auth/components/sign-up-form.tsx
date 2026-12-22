@@ -16,6 +16,7 @@ import { useState } from "react";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { GithubIcon } from "./github-icon";
+import { VerifyEmailForm } from "./verify-email-form";
 import { signUpAction, signInWithOAuthAction } from "../actions";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -30,6 +31,7 @@ export function SignUpForm({
 
   const [showPassword, setShowPassword] = useState(false);
   const [isOauthLoading, setIsOauthLoading] = useState<"github" | "google" | null>(null);
+  const [emailToVerify, setEmailToVerify] = useState<string | null>(null);
   const router = useRouter();
   const nextPath = useAuthNextPath();
   const destination = nextPath ?? "/organizations";
@@ -45,13 +47,16 @@ export function SignUpForm({
 
   async function onSubmit(data: SignUpFormValues) {
     try {
-      const result = await signUpAction(data, destination);
+      const result = await signUpAction(data);
       if (result?.error) {
         toast.error(result.error);
         return;
       }
-      toast.success("Account created successfully");
-      router.push("/sign-up-success");
+      if (result.needsVerification) {
+        setEmailToVerify(data.email);
+        return;
+      }
+      router.push(destination);
     } catch {
       toast.error("Something went wrong. Please try again.");
     }
@@ -75,34 +80,15 @@ export function SignUpForm({
     }
   }
 
-    /* const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
-    setError(null);
-
-    if (password !== repeatPassword) {
-      setError("Passwords do not match");
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
-        },
-      });
-      if (error) throw error;
-      router.push("/auth/sign-up-success");
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  }; */
+  if (emailToVerify) {
+    return (
+      <VerifyEmailForm
+        email={emailToVerify}
+        destination={destination}
+        onBack={() => setEmailToVerify(null)}
+      />
+    );
+  }
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>

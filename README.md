@@ -18,7 +18,7 @@ The project is **local-first**: the entire data model lives in versioned migrati
 - **Projects**: List (TanStack Table), create, edit (name, description, status, visibility), favorites, and detail page.
 - **Settings**: Account (profile, password, appearance) and organization (name, slug, logo, danger zone).
 - **Audit Log**: `app_events` table written through a SECURITY DEFINER RPC, surfaced as Recent Activity on the dashboard.
-- **Complete Auth**: Sign up, sign in, OAuth (GitHub/Google), forgot/update password, email confirmation, and `next` redirect support.
+- **Complete Auth**: Sign up, sign in, OAuth (GitHub/Google), forgot/update password, email verification with a 6-digit code, and `next` redirect support.
 
 ## Tech Stack
 
@@ -104,7 +104,7 @@ The app starts on http://localhost:3000.
 Useful local URLs:
 
 - Supabase Studio: http://127.0.0.1:56323
-- Mailpit (auth emails sent by local Supabase): http://127.0.0.1:56324
+- Mailpit (auth emails sent by local Supabase, including sign-up codes): http://127.0.0.1:56324
 
 ## Scripts
 
@@ -146,7 +146,7 @@ Generated types in `types/database.types.ts` are never edited by hand.
 - Entry: `proxy.ts` delegates to `lib/supabase/middleware.updateSession()`.
 - Unauthenticated users are redirected from protected routes to `/login?next=<destination>`; after signing in they land on the original destination (this is how invitation links survive the login wall).
 - Authenticated users are redirected away from `/login` and `/sign-up`.
-- Public routes: `/`, `/login`, `/sign-up`, `/forgot-password`, `/update-password`, `/sign-up-success`, `/error`, and everything under `/auth`.
+- Public routes: `/`, `/login`, `/sign-up`, `/forgot-password`, `/update-password`, `/error`, and everything under `/auth`.
 - Middleware is a convenience layer only — every server entry point re-checks the session, and RLS enforces data access regardless.
 
 ## Project Structure
@@ -199,17 +199,16 @@ pnpm exec supabase link --project-ref <ref>
 pnpm exec supabase db push --remote
 ```
 
-3. Configure auth email templates in the Supabase dashboard (Authentication → Emails) so links go through the app's confirm route:
+3. Configure the auth email templates in the Supabase dashboard (Authentication → Emails). On the Free plan, projects created since June 3, 2026 must [set up custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before templates can be edited.
+
+   - **Confirm sign up**: paste `supabase/templates/confirmation.html`. It sends the 6-digit code instead of a link. Set the email OTP length to 6 (Authentication → Sign In / Providers → Email); hosted projects start at 8.
+   - **Reset password**: send the link through the app's confirm route:
 
 ```html
-<!-- Confirm sign up -->
-<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm your mail</a></p>
-
-<!-- Reset password -->
 <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password">Reset Password</a></p>
 ```
 
-4. Turn on **Confirm email** (Authentication → Sign In / Providers → Email). It is off in local development. Leaving it off in production lets someone sign up with an invited person's address and accept their invitation.
+4. Keep **Confirm email** on (Authentication → Sign In / Providers → Email). Turning it off in production lets someone sign up with an invited person's address and accept their invitation.
 5. Set the environment variables in your host (e.g. Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL` (production origin), plus `RESEND_API_KEY` and `EMAIL_FROM` for invitation emails.
 
 ## License

@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { GithubIcon } from "./github-icon";
+import { VerifyEmailForm } from "./verify-email-form";
 import { signInAction, signInWithOAuthAction } from "../actions";
 import { useAuthNextPath, authPathWithNext } from "@/hooks/use-auth-next-path";
 
@@ -23,6 +24,7 @@ export function LoginForm({
 }: React.ComponentPropsWithoutRef<"div">) {
     const [showPassword, setShowPassword] = useState(false);
     const [isOauthLoading, setIsOauthLoading] = useState<"github" | "google" | null>(null);
+    const [emailToVerify, setEmailToVerify] = useState<string | null>(null);
     const router = useRouter();
     const nextPath = useAuthNextPath();
     const destination = nextPath ?? "/organizations";
@@ -43,6 +45,11 @@ export function LoginForm({
 
             if (result.error) {
                 toast.error(result.error);
+                return;
+            }
+
+            if (result.needsVerification) {
+                setEmailToVerify(data.email);
                 return;
             }
 
@@ -72,6 +79,16 @@ export function LoginForm({
         } finally {
             setIsOauthLoading(null);
         }
+    }
+
+    if (emailToVerify) {
+        return (
+            <VerifyEmailForm
+                email={emailToVerify}
+                destination={destination}
+                onBack={() => setEmailToVerify(null)}
+            />
+        );
     }
 
     return (

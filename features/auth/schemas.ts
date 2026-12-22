@@ -20,7 +20,15 @@ export const signUpSchema = z.object({
       .max(20, "Password is too long"),
   })
 
-export const resendConfirmationEmailSchema = z.object({
+export const verifyEmailSchema = z.object({
+    email: z.string().email("Please enter a valid email address").trim().toLowerCase(),
+    code: z
+      .string()
+      .transform((code) => code.replace(/\s/g, ""))
+      .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code from the email")),
+  });
+
+export const resendVerificationCodeSchema = z.object({
     email: z.string().email("Please enter a valid email address").trim().toLowerCase(),
   });
 
@@ -44,7 +52,8 @@ export const changePasswordSchema = z.object({
 
 export type SignInFormValues = z.infer<typeof signInSchema>
 export type SignUpFormValues = z.infer<typeof signUpSchema>
-export type ResendConfirmationEmailFormValues = z.infer<typeof resendConfirmationEmailSchema>
+export type VerifyEmailFormValues = z.infer<typeof verifyEmailSchema>
+export type ResendVerificationCodeValues = z.infer<typeof resendVerificationCodeSchema>
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>
 export type UpdatePasswordFormValues = z.infer<typeof updatePasswordSchema>
 export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>

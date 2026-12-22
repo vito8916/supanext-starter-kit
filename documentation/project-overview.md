@@ -71,7 +71,7 @@ Middleware keeps sessions fresh and blocks unauthenticated access to private rou
 
 | Module | Status | Notes |
 |---|---|---|
-| Auth | ✓ | Login, sign-up, forgot/reset password, sign-up-success, OAuth callback, `next` redirect support |
+| Auth | ✓ | Login, sign-up, 6-digit email verification, forgot/reset password, OAuth callback, `next` redirect support |
 | Onboarding | ✓ | Multi-step flow (profile → org → invites → theme), `requireOnboarding()` guard |
 | Organizations | ✓ | List, create, RBAC, actions/services/repository, logo upload, `OrgProvider` context |
 | Projects | ✓ | List (TanStack Table), create via slide-in sheet, detail page, favorites in sidebar |
@@ -123,7 +123,7 @@ pnpm exec supabase stop     # stop containers (keeps data)
 
 - Studio: http://127.0.0.1:56323 — Mailpit (emails sent by Supabase auth): http://127.0.0.1:56324
 - Test account (seeded): `test@example.com` / `12345678`
-- Sign-up email confirmation is disabled locally (`enable_confirmations = false` in config.toml)
+- New sign-ups need a 6-digit code, which local Supabase delivers to Mailpit
 
 ### Changing the schema
 

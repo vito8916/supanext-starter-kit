@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { GithubIcon } from "./github-icon";
-import { VerifyEmailForm } from "./verify-email-form";
+import { EmailCodeForm } from "./email-code-form";
 import { signInAction, signInWithOAuthAction } from "../actions";
 import { useAuthNextPath, authPathWithNext } from "@/hooks/use-auth-next-path";
 
@@ -83,7 +83,8 @@ export function LoginForm({
 
     if (emailToVerify) {
         return (
-            <VerifyEmailForm
+            <EmailCodeForm
+                type="email"
                 email={emailToVerify}
                 destination={destination}
                 onBack={() => setEmailToVerify(null)}

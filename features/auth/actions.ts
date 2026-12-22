@@ -2,18 +2,18 @@
 
 import { createClient } from "@/lib/supabase/server";
 import {
+  emailCodeSchema,
   forgotPasswordSchema,
   resendVerificationCodeSchema,
   signInSchema,
   signUpSchema,
   updatePasswordSchema,
-  verifyEmailSchema,
+  type EmailCodeFormValues,
   type ForgotPasswordFormValues,
   type ResendVerificationCodeValues,
   type SignInFormValues,
   type SignUpFormValues,
   type UpdatePasswordFormValues,
-  type VerifyEmailFormValues,
 } from "./schemas";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -70,18 +70,19 @@ export async function signUpAction(values: SignUpFormValues) {
 }
 
 /**
- * Confirm a new account with the emailed code. Signs the user in on success.
+ * Check an emailed code for a new account or a password reset.
+ * Signs the user in on success.
  */
-export async function verifyEmailAction(values: VerifyEmailFormValues) {
-    const validatedFields = verifyEmailSchema.safeParse(values);
+export async function verifyEmailCodeAction(values: EmailCodeFormValues) {
+    const validatedFields = emailCodeSchema.safeParse(values);
 
     if (!validatedFields.success) {
         return { error: "Enter the 6-digit code from the email" };
     }
 
-    const { email, code } = validatedFields.data;
+    const { email, code, type } = validatedFields.data;
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type });
 
     if (error?.code === "otp_expired") {
         return { error: "That code is wrong or has expired" };
@@ -190,13 +191,10 @@ export async function signOutAction() {
 }
 
 /**
- * Send a password reset email.
- * @param values - Validated forgot password form values.
+ * Email a password reset code. Succeeds even if no account uses the address.
  */
 export async function forgotPasswordAction(values: ForgotPasswordFormValues) {
     const supabase = await createClient();
-    const headersList = await headers();
-    const origin = headersList.get("origin") || process.env.NEXT_PUBLIC_SITE_URL;
 
     // Validate email payload.
     const validatedFields = forgotPasswordSchema.safeParse(values);
@@ -209,16 +207,9 @@ export async function forgotPasswordAction(values: ForgotPasswordFormValues) {
 
     const { email } = validatedFields.data;
 
-    // Send reset email with redirect back to the app.
-    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${origin}/update-password`,
-    });
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
 
-    if (error) {
-        return { error: error.message };
-    }
-
-    return { data };
+    return { error: error?.message };
 }
 
 /**

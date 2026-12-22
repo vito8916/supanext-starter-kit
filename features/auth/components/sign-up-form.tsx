@@ -16,7 +16,7 @@ import { useState } from "react";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { GithubIcon } from "./github-icon";
-import { VerifyEmailForm } from "./verify-email-form";
+import { EmailCodeForm } from "./email-code-form";
 import { signUpAction, signInWithOAuthAction } from "../actions";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -82,7 +82,8 @@ export function SignUpForm({
 
   if (emailToVerify) {
     return (
-      <VerifyEmailForm
+      <EmailCodeForm
+        type="email"
         email={emailToVerify}
         destination={destination}
         onBack={() => setEmailToVerify(null)}

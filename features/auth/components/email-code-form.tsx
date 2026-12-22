@@ -11,28 +11,44 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { resendVerificationCodeAction, verifyEmailAction } from "../actions";
-import { verifyEmailSchema, type VerifyEmailFormValues } from "../schemas";
+import { forgotPasswordAction, resendVerificationCodeAction, verifyEmailCodeAction } from "../actions";
+import { emailCodeSchema, type EmailCodeFormValues } from "../schemas";
 
-export function VerifyEmailForm({
+const purposes = {
+	email: {
+		submitLabel: "Confirm email",
+		help: "No email? Check your spam folder, or sign in if you already have an account.",
+		sendCode: resendVerificationCodeAction,
+	},
+	recovery: {
+		submitLabel: "Continue",
+		help: "No email? Check your spam folder, and that you signed up with this address.",
+		sendCode: forgotPasswordAction,
+	},
+};
+
+export function EmailCodeForm({
+	type,
 	email,
 	destination,
 	onBack,
 }: {
+	type: EmailCodeFormValues["type"];
 	email: string;
 	destination: string;
 	onBack: () => void;
 }) {
+	const { submitLabel, help, sendCode } = purposes[type];
 	const router = useRouter();
 	const [isResending, startResending] = useTransition();
-	const form = useForm<VerifyEmailFormValues>({
-		resolver: zodResolver(verifyEmailSchema),
-		defaultValues: { email, code: "" },
+	const form = useForm<EmailCodeFormValues>({
+		resolver: zodResolver(emailCodeSchema),
+		defaultValues: { type, email, code: "" },
 	});
 	const { isSubmitting } = form.formState;
 
-	async function onSubmit(values: VerifyEmailFormValues) {
-		const result = await verifyEmailAction(values);
+	async function onSubmit(values: EmailCodeFormValues) {
+		const result = await verifyEmailCodeAction(values);
 		if (result.error) {
 			form.setError("code", { message: result.error });
 			return;
@@ -42,7 +58,7 @@ export function VerifyEmailForm({
 
 	function resend() {
 		startResending(async () => {
-			const result = await resendVerificationCodeAction({ email });
+			const result = await sendCode({ email });
 			if (result.error) {
 				toast.error(result.error);
 				return;
@@ -85,14 +101,12 @@ export function VerifyEmailForm({
 						/>
 						<Button type="submit" className="w-full" disabled={isSubmitting}>
 							{isSubmitting && <Loader2 className="animate-spin" />}
-							Confirm email
+							{submitLabel}
 						</Button>
 					</form>
 				</Form>
 				<div className="space-y-3 text-center text-sm text-muted-foreground">
-					<p>
-						No email? Check your spam folder, or sign in if you already have an account.
-					</p>
+					<p>{help}</p>
 					<div className="flex justify-center gap-4">
 						<Button type="button" variant="link" className="h-auto p-0" disabled={isResending} onClick={resend}>
 							Send a new code

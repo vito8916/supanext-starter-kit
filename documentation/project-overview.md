@@ -123,7 +123,7 @@ pnpm exec supabase stop     # stop containers (keeps data)
 
 - Studio: http://127.0.0.1:56323 — Mailpit (emails sent by Supabase auth): http://127.0.0.1:56324
 - Test account (seeded): `test@example.com` / `12345678`
-- New sign-ups need a 6-digit code, which local Supabase delivers to Mailpit
+- New sign-ups and password resets need a 6-digit code, which local Supabase delivers to Mailpit
 
 ### Changing the schema
 

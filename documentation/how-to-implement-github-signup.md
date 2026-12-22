@@ -86,14 +86,14 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/organizations";
 
   if (error || error_description) {
-    redirect(`/auth/error?error=${encodeURIComponent(error_description || error || "OAuth error")}`);
+    redirect(`/error?error=${encodeURIComponent(error_description || error || "OAuth error")}`);
   }
-  if (!code) redirect("/auth/error?error=Missing%20OAuth%20code");
+  if (!code) redirect("/error?error=Missing%20OAuth%20code");
 
   const supabase = await createClient();
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   if (exchangeError) {
-    redirect(`/auth/error?error=${encodeURIComponent(exchangeError.message)}`);
+    redirect(`/error?error=${encodeURIComponent(exchangeError.message)}`);
   }
   redirect(next);
 }

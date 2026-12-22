@@ -1,4 +1,6 @@
 import { Section, SectionHeading } from "@/components/marketing/section";
+import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/lib/site-config";
 
 const terms = [
 	{ name: "Use it anywhere", detail: "Personal, client and commercial products" },
@@ -11,6 +13,9 @@ export function OpenSource() {
 		<Section id="open-source" className="grid lg:grid-cols-2 lg:divide-x max-lg:divide-y">
 			<div className="px-4 py-14 sm:px-10 sm:py-20">
 				<SectionHeading title="Free and open source," continuation="under the MIT license." />
+				<Button asChild size="lg" className="mt-8 font-display tracking-tighter">
+					<a href={siteConfig.repositoryUrl}>View on GitHub</a>
+				</Button>
 			</div>
 			<dl className="divide-y">
 				{terms.map((term) => (

@@ -62,9 +62,11 @@ See `documentation/project-overview.md` for the full architecture snapshot.
 
 ## Getting Started
 
-1) Install dependencies
+1) Clone the repository and install dependencies
 
 ```bash
+git clone https://github.com/vito8916/supanext-starter-kit.git
+cd supanext-starter-kit
 pnpm install
 ```
 

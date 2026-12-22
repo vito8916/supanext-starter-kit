@@ -63,7 +63,7 @@ export function OrgLayoutSkeleton({ children }: { children: ReactNode }) {
                             orientation="vertical"
                             className="mr-2 data-[orientation=vertical]:h-4"
                         />
-                        <Skeleton className="h-8 w-40" />
+                        <Skeleton className="h-4 w-32" />
                     </div>
                     <div className="flex items-center gap-2 px-6">
                         <ThemeSwitcher />

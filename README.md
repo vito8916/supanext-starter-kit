@@ -196,7 +196,7 @@ Tenant isolation tests in `supabase/tests/` run against the local database as re
 
 ```bash
 pnpm exec supabase link --project-ref <ref>
-pnpm exec supabase db push
+pnpm exec supabase db push --remote
 ```
 
 3. Configure auth email templates in the Supabase dashboard (Authentication → Emails) so links go through the app's confirm route:

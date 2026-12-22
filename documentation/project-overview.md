@@ -76,7 +76,7 @@ Middleware keeps sessions fresh and blocks unauthenticated access to private rou
 | Organizations | ✓ | List, create, RBAC, actions/services/repository, logo upload, `OrgProvider` context |
 | Projects | ✓ | List (TanStack Table), create via slide-in sheet, detail page, favorites in sidebar |
 | Profiles | ✓ | Actions, services, repository, settings forms (profile, password, appearance) |
-| App shell | ✓ | Sidebar (Dashboard, Projects, Members, Settings), team/project switcher, breadcrumb, user nav |
+| App shell | ✓ | Sidebar (Dashboard, Projects, Members, Settings), organization switcher, user nav |
 | Memberships | ✓ | Full slice: list with profiles, role change, remove, leave — wired to members page |
 | Invitations | ✓ | Full slice: send (with email), resend, revoke, accept flow at `/invitations/[token]` |
 | Database schema | ✓ | Tables live in Supabase; `supabase/migrations/` adds RLS fixes + RPCs (see below) |

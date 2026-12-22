@@ -2,15 +2,15 @@
 
 import { usePathname } from "next/navigation";
 
-import ProjectSwitcher from "@/components/app-shell/project-switcher";
+import { useOrg } from "@/contexts/org-context";
 
 export function OrgHeader() {
 	const pathname = usePathname();
-	const isSettings = pathname.includes("/settings");
+	const org = useOrg();
 
-	if (isSettings) {
-		return <span className="text-sm font-medium">Settings</span>;
-	}
-
-	return <ProjectSwitcher />;
+	return (
+		<span className="truncate text-sm font-medium">
+			{pathname.includes("/settings") ? "Settings" : org.name}
+		</span>
+	);
 }

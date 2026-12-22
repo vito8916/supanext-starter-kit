@@ -8,7 +8,7 @@ This guide explains how to enable Google OAuth using Supabase and how it’s wir
 - Next.js app running (dev defaults to `http://localhost:3000`)
 - Environment variables set in this project:
   - `NEXT_PUBLIC_SUPABASE_URL`
-  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`
+  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   - Optional: `NEXT_PUBLIC_SITE_URL` (e.g., `http://localhost:3000`)
 
 ### Step 1 — Configure app URLs in Supabase Auth settings

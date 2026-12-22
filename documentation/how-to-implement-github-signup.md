@@ -8,7 +8,7 @@ This guide walks you through enabling GitHub OAuth using Supabase in this Next.j
 - Next.js app running (dev defaults to `http://localhost:3000`)
 - Environment variables set in this project:
   - `NEXT_PUBLIC_SUPABASE_URL`
-  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`
+  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   - Optional but recommended: `NEXT_PUBLIC_SITE_URL` (e.g., `http://localhost:3000` for dev or your production domain)
 
 ### Step 1 — Configure app URLs in Supabase Auth settings

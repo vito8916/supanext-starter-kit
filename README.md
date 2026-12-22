@@ -84,7 +84,7 @@ Create `.env.local` (see `.env.example`):
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56321
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=<publishable key from `pnpm exec supabase status`>
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key from `pnpm exec supabase status`>
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 # Optional: invitation emails (invitations still work without them;
@@ -210,7 +210,7 @@ pnpm exec supabase db push --remote
 ```
 
 4. Turn on **Confirm email** (Authentication → Sign In / Providers → Email). It is off in local development. Leaving it off in production lets someone sign up with an invited person's address and accept their invitation.
-5. Set the environment variables in your host (e.g. Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, `NEXT_PUBLIC_APP_URL` (production origin), plus `RESEND_API_KEY` and `EMAIL_FROM` for invitation emails.
+5. Set the environment variables in your host (e.g. Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_URL` (production origin), plus `RESEND_API_KEY` and `EMAIL_FROM` for invitation emails.
 
 ## License
 
